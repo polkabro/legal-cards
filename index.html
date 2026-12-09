@@ -94,7 +94,200 @@ function init(){
   document.addEventListener('keydown', e => {
     if(mode !== 'cards' || e.target.tagName === 'INPUT') return;
     if(e.key === ' '){ e.preventDefault(); flipped = !flipped; render(); }
+    else if(e.key === 'ArrowRight') go(1);<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Legal English — карточки</title>
+<style>
+:root{--bg:#f4f5fb;--card:#fff;--fg:#1d2033;--muted:#6b7090;--accent:#4255ff;--ok:#1fa971;--bad:#e5484d;--bd:#dfe2f0}
+@media(prefers-color-scheme:dark){:root{--bg:#14162a;--card:#1f2240;--fg:#eceefb;--muted:#9aa0c8;--bd:#33376a;--accent:#7b8aff}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg)}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:1.25rem;margin:4px 0 12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+button,select,input{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 12px}
+button{cursor:pointer}
+button.on,button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.tabs button{flex:1}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;min-height:280px;padding:28px 22px;display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer;user-select:none;box-shadow:0 4px 18px rgba(0,0,0,.06)}
+.card .t{font-size:1.7rem;font-weight:700}
+.card .d{font-size:1.15rem;line-height:1.5}
+.card small{display:block;color:var(--muted);margin-bottom:10px;text-transform:uppercase;letter-spacing:.06em;font-size:.7rem}
+.nav{display:flex;gap:8px;margin-top:12px}
+.nav button{flex:1;padding:12px}
+.meta{color:var(--muted);font-size:.9rem;margin:8px 0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:12px;line-height:1.4}
+.q{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:20px;font-size:1.1rem;line-height:1.5}
+.row{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin:8px 0}
+.row b{display:block;margin-bottom:4px}
+.row.known{border-left:5px solid var(--ok)}
+input[type=search]{width:100%;margin-bottom:8px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>⚖️ Legal English — карточки</h1>
+<div class="bar">
+  <select id="set"></select>
+  <button id="dir" title="Направление">термин → определение</button>
+  <button id="onlyUnknown" title="Показывать только не выученные">только не выученные</button>
+  <button id="reset">сбросить прогресс</button>
+</div>
+<div class="bar tabs">
+  <button data-m="cards" class="on">Карточки</button>
+  <button data-m="quiz">Тест</button>
+  <button data-m="list">Список</button>
+</div>
+<div id="view"></div>
+</div>
+<script>
+const DATA = {"Unit 3. Legal systems":[["to abolish","to end an activity, custom, etc. completely or by law or official action"],["accused","a person or people who may be guilty of a crime and who are being judged in a court of law"],["to adjudicate /əˈdʒuːdɪkeɪt/","to make a formal judgment or decision regarding a problem or disputed matter"],["adversarial system","the judicial system under which the prosecution and defence compete against each other, and the judge serves as a referee to ensure fairness to the accused"],["an attorney","a lawyer qualified to represent clients in legal proceedings (US); a person legally appointed or empowered to act for another"],["to be binding on","forcing or requiring someone to do something because of a promise, agreement, law, etc."],["to be bound by / to be bound to do something","having a moral or legal duty to do something"],["to bring to trial","to put into a situation in which evidence is presented in a court to a judge and often a jury to decide if one is guilty of a crime"],["case law (judge-made law)","law that is based on judicial decisions rather than law based on constitutions, statutes, or regulations (also used interchangeably with common law, judge-made law)"],["civil law system (continental law, codified legal system, the Romano-Germanic legal system)","a legal system based on ancient Roman law, which is used in many countries. In this system a court makes decisions based on a set of recorded laws rather than on the decision of a judge or jury (also known as continental legal system)"],["to codify","to arrange something, such as laws or rules, into a system"],["common law system (case law system or the Anglo-Saxon legal system)","a legal system developed in England primarily from judicial decisions based on custom and precedent, unwritten in statute or code, and constituting the basis of the English legal system and of the system in all of the U.S. except Louisiana"],["a court ruling","a court\u0027s decision on a matter presented in a lawsuit"],["customary law system","legal system based on long-standing cultural customs, traditions, and practices within a particular community or society"],["defence","a general term for the effort of an attorney representing a defendant during trial and in pre-trial procedures to defeat the party suing or the prosecution in a criminal case"],["ecclesiastical law","a set of rules that governs the beliefs and practices of a particular church"],["to emanate from","to flow out or proceed, as from a source or origin"],["to enforce","to make sure that people obey something such as a law or rule; to ensure observance of or obedience to (a law, decision, etc)"],["enforceable","(of a law or rule) possible to make people obey, or possible to make happen or be accepted; capable of being enforced especially as legal"],["an executive order","a rule or order issued by the president to an executive branch of the government and having the force of law"],["fairness","the quality of treating people equally or in a way that is right or reasonable"],["government","1. the body of persons that constitutes the governing authority of a political unit or organization; 2. the political system by which a country or community is administered and regulated"],["a higher court","a court of law which deals with very serious or important cases; a law court in England and Wales for civil trials (= trials involving disagreements between people or companies) rather than criminal trials, and where decisions made in regional courts can be considered again"],["hybrid or mixed legal system","a legal system that is characterized by the features of two or more other legal systems"],["to implement","to carry out; put into action; perform"],["to incorporate","to include or be included as a part or member of a united whole"],["ingrained","(of beliefs) so firmly held that they are not likely to change"],["inquiry","a request for information; examination into facts or principle"],["inquisitorial","an official inquiry to ascertain the truth through extensive pre-trial investigation with the objective to avoid bringing an innocent person to trial"],["interpretation","scrutinizing legal texts such as the texts of statutes, constitutions, contracts, and wills and exposing the exact meaning of the words used in any text"],["judicial precedent (Coll. to follow)","a prior judge\u0027s decision binding upon future similar cases; a judgment or decision of a court, normally recorded in a law report, used as an authority for reaching the same decision in subsequent cases"],["law matters","an issue or matter to be determined according to the relevant principles of law"],["a legal system","a body of rules including the principles, rules or doctrines associated with them that have the force of law in a given society"],["pre-trial investigation","the first stage of the criminal process aimed to quickly and fully determine all significant circumstances of a crime and identify the person who might have committed that crime"],["a prosecution","1. the act of officially accusing someone of committing an illegal act, esp. by bringing a case against that person in a court of law; 2. the government attorney charging and trying the case against a person accused of a crime"],["religious law system","a legal system where the laws are based on the texts, principles, and beliefs of a specific religion and are often considered to be divinely ordained"],["religious texts","a written work that holds spiritual significance or is considered sacred within a particular religion or religious tradition"],["secular","not religious or not controlled by a religious group"],["sharia law","a religious law that lays down governing principles for spiritual, mental, and physical behavior that must be followed by Muslims"],["stare decisis (the doctrine of judicial precedent)","a legal doctrine that obligates courts to follow historical cases when making a ruling on a similar case (Latin: \"let the decision stand\")"],["a statute","a law that has been formally approved and written down"],["a tenet","a principle that is an accepted belief of a particular group"],["trial","a formal meeting in a law court, at which a judge and jury listen to evidence and decide whether a person is guilty of a crime"],["a tribe","a group of people, often of related families, who live in the same area and share the same language, culture, and history"],["amicable agreement","мирное урегулирование"]],"Unit 4. Civil and Public law":[["administrative law","branch of law that encompasses the body of laws, procedures, and legal institutions affecting government agencies"],["an area of law","branch of law, body of law"],["battery","an unlawful application of force directly or indirectly upon another person or their personal belongings, causing bodily injury or offensive contact"],["branches of government","a part of a government that deals with one particular aspect of work, enjoys rights and is entitled to certain powers"],["civil law","1. the part of the legal system that deals with people\u0027s relationships, property, and business agreements, rather than with criminal activity (also known as private law); 2. a legal system based on ancient Roman law, which is used in many countries"],["conduct","the manner in which a person behaves; behaviour"],["constitutional law","body of law that evolves from a constitution, setting out the fundamental principles according to which a state is governed"],["contract law","the body of law that regulates legally binding agreements"],["a crime","behavior, either by act or omission, defined by law as deserving of punishment or penalty"],["criminal law","the part of the legal system which relates to punishing people who have committed a criminal act"],["damages","money to be paid as compensation to a person for injury, loss, etc; monetary compensation"],["a defendant","the party against whom relief or recovery is sought in an action or suit"],["a dispute","an argument or disagreement, especially an official one, between two people, groups or countries"],["to encompass","to include a lot of things, ideas, places, etc"],["to execute","1. to carry out in full or perform; 2. to put (a condemned person) to death"],["family law","body of law regulating family relationships, including marriage and divorce, the treatment of children, and related economic matters"],["inheritance","1. practice of receiving property, titles, debts, money, rights and obligations upon the death of a person; 2. money, property, etc., that is received from someone when that person dies"],["intentional infliction of emotional distress","a deliberate act done expressly to inflict emotional distress on its victim"],["international law","the set of rules that most countries obey when dealing with other countries"],["an international organization","an organization established by a treaty or other instrument governed by international law and possessing its own international legal personality"],["a legal action","any claim, lawsuit, or judicial proceeding, brought to protect a right or remedy a legal violation"],["a legal remedy","a form of court enforcement of a legal right resulting from a successful civil lawsuit"],["a legal title","ownership of real property or personal property, which stands against the right of anyone else to claim the property"],["liability","legal responsibility for something, especially for paying money that is owed or for one\u0027s acts or omissions"],["negligence","failure to provide a reasonable duty of care to another, resulting in harm to a person or property"],["a plaintiff","the party who complains or sues in a personal action"],["probate law","area of law that regulates the legal and financial process that occurs after the death of an individual and deals with the individual\u0027s will, property, and assets"],["property","thing or things that are owned by a person or entity; anything tangible or intangible over which a person or business has a legal title"],["property law","the area of law that governs the various forms of ownership in real property (land) and personal property"],["to prosecute","to officially accuse someone of committing an illegal act, and to bring a case against that person in a court of law"],["prosecution","1. the act of officially accusing someone of committing an illegal act, esp. by bringing a case against that person in a court of law; 2. the government attorney charging and trying the case against a person accused of a crime"],["public law","part of the law that governs the relationships between private individuals or private organizations and public bodies (the state)"],["real/personal property","possessions that cannot/can be moved from place to place and are/are not permanently attached to land; immovable/movable property"],["standards of proof","the level of certainty and the degree of evidence necessary to establish proof in a criminal or civil proceeding"],["tangible/intangible property","property that has/does not have a physical existence or that may/may not be felt, weighed or relocated"],["a tort","act or omission that gives rise to injury or harm to another and amounts to a civil wrong for which courts impose liability"],["tort law","branch of law that imposes civil liability for breach of obligations under law and governs the remedies for civil wrongs"],["trespass","knowingly entering another owner\u0027s property or land without permission, which violates the owner\u0027s privacy or property interests"],["unjust enrichment","knowingly receiving and accepting a benefit without paying for it or a benefit that rightfully belongs to someone else"],["a wrong","an act that is illegal or immoral; a violation of the rights of another"]]};
+const $ = s => document.querySelector(s);
+const store = {
+  get(k, d){ try{ return JSON.parse(localStorage.getItem(k)) ?? d }catch(e){ return d } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)) }catch(e){} }
+};
+let mode = 'cards', dirRev = store.get('dirRev', false), onlyUnknown = store.get('onlyUnknown', false);
+let known = store.get('known', {});
+let setName = store.get('set', Object.keys(DATA)[0]);
+if(!DATA[setName] && setName !== '__all') setName = Object.keys(DATA)[0];
+let deck = [], i = 0, flipped = false, quiz = null;
+
+const esc = s => s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const key = c => c.set + '|' + c.t;
+function allCards(){
+  const out = [];
+  for(const [n, arr] of Object.entries(DATA)) arr.forEach(c => out.push({set:n, t:c[0], d:c[1]}));
+  return out;
+}
+function pool(){
+  let p = setName === '__all' ? allCards() : DATA[setName].map(c => ({set:setName, t:c[0], d:c[1]}));
+  return p;
+}
+function buildDeck(shuffle){
+  deck = pool().filter(c => !onlyUnknown || !known[key(c)]);
+  if(shuffle) deck.sort(() => Math.random() - .5);
+  i = 0; flipped = false;
+}
+function shuffleArr(a){ return a.slice().sort(() => Math.random() - .5) }
+
+function init(){
+  const sel = $('#set');
+  sel.innerHTML = Object.keys(DATA).map(n => `<option value="${esc(n)}">${esc(n)} (${DATA[n].length})</option>`).join('')
+    + `<option value="__all">Все наборы</option>`;
+  sel.value = setName;
+  sel.onchange = () => { setName = sel.value; store.set('set', setName); buildDeck(false); quiz = null; render(); };
+  $('#dir').onclick = () => { dirRev = !dirRev; store.set('dirRev', dirRev); quiz = null; render(); };
+  $('#onlyUnknown').onclick = () => { onlyUnknown = !onlyUnknown; store.set('onlyUnknown', onlyUnknown); buildDeck(false); quiz = null; render(); };
+  $('#reset').onclick = () => { if(confirm('Сбросить отметки «выучено»?')){ known = {}; store.set('known', known); buildDeck(false); quiz = null; render(); } };
+  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { mode = b.dataset.m; quiz = null; render(); });
+  document.addEventListener('keydown', e => {
+    if(mode !== 'cards' || e.target.tagName === 'INPUT') return;
+    if(e.key === ' '){ e.preventDefault(); flipped = !flipped; render(); }
     else if(e.key === 'ArrowRight') go(1);
+    else if(e.key === 'ArrowLeft') go(-1);
+  });
+  buildDeck(false); render();
+}
+
+function render(){
+  $('#dir').textContent = dirRev ? 'определение → термин' : 'термин → определение';
+  $('#dir').classList.toggle('on', dirRev);
+  $('#onlyUnknown').classList.toggle('on', onlyUnknown);
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
+  if(mode === 'cards') renderCards(); else if(mode === 'quiz') renderQuiz(); else renderList();
+}
+
+function stats(){
+  const p = pool(); const k = p.filter(c => known[key(c)]).length;
+  return `Выучено: ${k} из ${p.length}`;
+}
+
+function renderCards(){
+  const v = $('#view');
+  if(!deck.length){ v.innerHTML = `<div class="q">Здесь пусто — всё выучено 🎉<br><br><button class="primary" onclick="onlyUnknown=false;store.set('onlyUnknown',false);buildDeck(false);render()">Показать все карточки</button></div>`; return; }
+  const c = deck[i];
+  const front = dirRev ? c.d : c.t, back = dirRev ? c.t : c.d;
+  const txt = flipped ? back : front;
+  const cls = (flipped ? !dirRev : dirRev) ? 'd' : 't';
+  const label = flipped ? (dirRev ? 'термин' : 'определение') : (dirRev ? 'определение' : 'термин');
+  v.innerHTML = `
+    <div class="meta"><span>${i+1} / ${deck.length}${known[key(c)] ? ' · ✅ выучено' : ''}</span><span>${stats()}</span></div>
+    <div class="card" id="card"><div><small>${label}</small><div class="${cls}">${esc(txt)}</div></div></div>
+    <div class="nav">
+      <button id="prev">←</button>
+      <button class="bad" id="no">Ещё учу</button>
+      <button class="ok" id="yes">Знаю</button>
+      <button id="next">→</button>
+    </div>
+    <div class="nav"><button id="shuf">🔀 Перемешать</button><button id="flip">Перевернуть</button></div>`;
+  $('#card').onclick = $('#flip').onclick = () => { flipped = !flipped; renderCards(); };
+  $('#prev').onclick = () => go(-1);
+  $('#next').onclick = () => go(1);
+  $('#yes').onclick = () => { known[key(c)] = true; store.set('known', known); go(1); };
+  $('#no').onclick = () => { delete known[key(c)]; store.set('known', known); go(1); };
+  $('#shuf').onclick = () => { buildDeck(true); renderCards(); };
+}
+function go(d){
+  if(!deck.length) return;
+  i = (i + d + deck.length) % deck.length; flipped = false; renderCards();
+}
+
+function renderQuiz(){
+  const v = $('#view'), p = pool();
+  if(p.length < 4){ v.innerHTML = '<div class="q">Для теста нужно минимум 4 карточки.</div>'; return; }
+  if(!quiz){
+    let qs = shuffleArr(p.filter(c => !onlyUnknown || !known[key(c)]));
+    if(!qs.length) qs = shuffleArr(p);
+    quiz = {qs, n:0, score:0, wrong:[], answered:false};
+  }
+  if(quiz.n >= quiz.qs.length){
+    v.innerHTML = `<div class="q"><b>Готово: ${quiz.score} из ${quiz.qs.length}</b>
+      ${quiz.wrong.length ? '<p>Ошибки:</p>' + quiz.wrong.map(c => `<div class="row"><b>${esc(c.t)}</b>${esc(c.d)}</div>`).join('') : '<p>Без ошибок 🎉</p>'}
+      <button class="primary" id="again">Ещё раз</button></div>`;
+    $('#again').onclick = () => { quiz = null; renderQuiz(); }; return;
+  }
+  const c = quiz.qs[quiz.n];
+  const wrongs = shuffleArr(p.filter(x => x !== c)).slice(0, 3);
+  const opts = shuffleArr([c, ...wrongs]);
+  const ask = dirRev ? c.t : c.d, ans = x => dirRev ? x.d : x.t;
+  v.innerHTML = `<div class="meta"><span>${quiz.n+1} / ${quiz.qs.length}</span><span id="score">Верно: ${quiz.score}</span></div>
+    <div class="q"><small style="color:var(--muted)">${dirRev ? 'термин' : 'определение'}</small><br>${esc(ask)}</div>
+    <div id="opts">${opts.map((o, k) => `<button class="opt" data-k="${k}">${esc(ans(o))}</button>`).join('')}</div>
+    <div class="nav"><button class="primary hide" id="nx">Дальше →</button></div>`;
+  quiz.answered = false;
+  document.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    if(quiz.answered) return; quiz.answered = true;
+    const o = opts[+b.dataset.k], right = o === c;
+    if(right){ quiz.score++; known[key(c)] = true; store.set('known', known); } else { quiz.wrong.push(c); delete known[key(c)]; store.set('known', known); }
+    $('#score').textContent = 'Верно: ' + quiz.score;
+    document.querySelectorAll('.opt').forEach((x, k) => { if(opts[k] === c) x.classList.add('ok'); else if(x === b) x.classList.add('bad'); });
+    $('#nx').classList.remove('hide');
+  });
+  $('#nx').onclick = () => { quiz.n++; renderQuiz(); };
+}
+
+function renderList(){
+  const v = $('#view');
+  v.innerHTML = `<input type="search" id="q" placeholder="Поиск по терминам и определениям…"><div class="meta"><span>${stats()}</span></div><div id="rows"></div>`;
+  const draw = () => {
+    const q = $('#q').value.trim().toLowerCase();
+    $('#rows').innerHTML = pool().filter(c => !q || (c.t + ' ' + c.d).toLowerCase().includes(q))
+      .map(c => `<div class="row ${known[key(c)] ? 'known' : ''}"><b>${esc(c.t)}</b>${esc(c.d)}</div>`).join('');
+  };
+  $('#q').oninput = draw; draw();
+}
+init();
+</script>
+</body>
+</html>
+
     else if(e.key === 'ArrowLeft') go(-1);
   });
   buildDeck(false); render();
